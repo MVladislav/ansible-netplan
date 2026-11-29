@@ -1,0 +1,42 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "labels": ["dependencies"],
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "rebaseWhen": "behind-base-branch",
+  "packageRules": [
+    {
+      "addLabels": ["github_actions"],
+      "matchManagers": ["github-actions"],
+      "rangeStrategy": "pin",
+      "groupName": "GitHub Actions",
+      "automerge": false
+    },
+    {
+      "addLabels": ["pre-commit"],
+      "matchManagers": ["pre-commit"],
+      "rangeStrategy": "pin",
+      "groupName": "Pre-commit hooks",
+      "automerge": false
+    },
+    {
+      "addLabels": ["ansible"],
+      "matchManagers": ["ansible-galaxy"],
+      "rangeStrategy": "pin",
+      "groupName": "Ansible collections",
+      "automerge": false
+    },
+    {
+      "addLabels": ["pip"],
+      "matchManagers": ["pip_requirements"],
+      "rangeStrategy": "pin",
+      "groupName": "Python dependencies",
+      "automerge": false
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Netplan
 
-[![Ansible Lint](https://github.com/MVladislav/ansible-netplan/actions/workflows/ansible-lint.yml/badge.svg)](https://github.com/MVladislav/ansible-netplan/actions/workflows/ansible-lint.yml)
+[![Quality checks](https://github.com/MVladislav/ansible-netplan/actions/workflows/quality.yml/badge.svg)](https://github.com/MVladislav/ansible-netplan/actions/workflows/quality.yml)
 [![Ansible Molecule Test](https://github.com/MVladislav/ansible-netplan/actions/workflows/ci.yml/badge.svg)](https://github.com/MVladislav/ansible-netplan/actions/workflows/ci.yml)
 
 - [Netplan](#netplan)
@@ -15,10 +15,13 @@ Ansible role to install and configure [Netplan](https://netplan.io/).
 
 You can check out [MVladislav - ansible-env-setup - playbooks](https://github.com/MVladislav/ansible-env-setup/tree/main/playbooks) for examples of how I use it.
 
-Tested with:
+Molecule CI scenarios:
 
 - Ubuntu 22.04
 - Ubuntu 24.04
+- Ubuntu 26.04
+
+CI runs each listed scenario. Run these scenarios locally before applying role changes to real hosts.
 
 ## Role Variables
 
@@ -56,7 +59,7 @@ Notes:
 
 ## Dependencies
 
-- Ansible >= 2.14 (see `meta/main.yml`)
+- Ansible Core >= 2.16 (see `meta/main.yml`)
 
 ## Examples
 
@@ -292,4 +295,4 @@ These patterns are useful as a mostly-static baseline: keep structure explicit a
 
 ## License
 
-MIT
+MIT. See [LICENCE](LICENCE).

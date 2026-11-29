@@ -1,0 +1,28 @@
+---
+- name: Verify generated netplan configuration
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Stat generated netplan configuration
+      ansible.builtin.stat:
+        path: /etc/netplan/00-default.yaml
+      register: netplan_config_file
+
+    - name: Assert netplan configuration exists with restrictive permissions
+      ansible.builtin.assert:
+        that:
+          - netplan_config_file.stat.exists
+          - netplan_config_file.stat.mode == "0600"
+        fail_msg: The generated netplan configuration is missing or has unexpected permissions.
+
+    - name: Read generated netplan configuration
+      ansible.builtin.slurp:
+        src: /etc/netplan/00-default.yaml
+      register: netplan_config_raw
+
+    - name: Assert generated network configuration is populated
+      ansible.builtin.assert:
+        that:
+          - "'network:' in (netplan_config_raw.content | b64decode)"
+          - "'renderer: networkd' in (netplan_config_raw.content | b64decode)"
+        fail_msg: The generated netplan configuration does not contain the expected network settings.
