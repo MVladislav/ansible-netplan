@@ -56,12 +56,30 @@
     - netplan
 
 # ------------------------------------------------------------------------------
-- name: "NETPLAN | disable and stop systemd-resolved"
+- name: "NETPLAN | find systemd-resolved unit"
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - /usr/lib/systemd/system/systemd-resolved.service
+    - /lib/systemd/system/systemd-resolved.service
+  register: netplan_resolved_unit
+  changed_when: false
+  when:
+    - netplan_manage_systemd_resolved is defined
+    - netplan_manage_systemd_resolved | bool
+  tags:
+    - netplan
+
+- name: "NETPLAN | ensure systemd-resolved is available for DNS"
+  become: true
   ansible.builtin.systemd:
     name: systemd-resolved
-    state: stopped
-    enabled: false
+    enabled: true
+    masked: false
+    state: started
   when:
-    - netplan_renderer != 'networkd'
+    - netplan_manage_systemd_resolved is defined
+    - netplan_manage_systemd_resolved | bool
+    - netplan_resolved_unit.results | selectattr('stat.exists') | list | length > 0
   tags:
     - netplan

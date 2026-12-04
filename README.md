@@ -6,7 +6,7 @@
 - [Netplan](#netplan)
   - [Role Variables](#role-variables)
   - [Dependencies](#dependencies)
-  - [Example Playbook](#example-playbook)
+  - [Examples](#examples)
   - [License](#license)
 
 ---
@@ -36,6 +36,9 @@ netplan_service_name: default
 netplan_renderer: networkd
 netplan_version: 2
 
+# Systemd-resolved for DNS.
+netplan_manage_systemd_resolved: true
+
 netplan_dir: /etc/netplan
 netplan_file: "00-{{ netplan_service_name }}.yaml"
 
@@ -56,6 +59,9 @@ Notes:
 - `netplan_version` and `netplan_renderer` are rendered into the generated Netplan file by the role template.
 - `netplan_configuration.network` can contain sections supported by the template: `ethernets`, `wifis`, `bonds`, `bridges`, and `vlans`.
 - The default configuration is intended as a minimal, safe starting point (DHCPv4/DHCPv6 on the detected default interface). Override `netplan_configuration` for static or advanced setups.
+- Prefer `routes` with `to: default` for default gateways instead of legacy `gateway4`/`gateway6`.
+- Set `netplan_remove_existing: true` only if you intentionally want to remove other netplan YAML files from `{{ netplan_dir }}` (the generated file is excluded).
+- This role ensures `systemd-resolved` is enabled and running because it is the DNS backend for both renderers on Ubuntu. Set `netplan_manage_systemd_resolved: false` only if DNS is managed elsewhere.
 
 ## Dependencies
 
@@ -212,7 +218,7 @@ A NetworkManager-based client example with a deterministic (stable/idempotent) U
 Notes:
 
 - Use a unique/stable UUID per connection profile. `{{ (inventory_hostname ~ '-' ~ netplan_default_iface) | to_uuid }}` is a good inventory-safe default; you can also set a literal UUID generated once with `uuidgen`.
-- When `netplan_renderer != 'networkd'`, this role stops/disables `systemd-resolved` (see `tasks/main.yml`). Ensure this matches your host/network design.
+- This role ensures `systemd-resolved` is enabled and running (see `tasks/main.yml`). On Ubuntu it is the DNS backend for both `NetworkManager` and `networkd`; disabling it breaks name lookups. Set `netplan_manage_systemd_resolved: false` only if DNS is managed differently on the host.
 - Set `netplan_remove_existing: true` only if you intentionally want to remove other netplan YAML files in `{{ netplan_dir }}` (except the generated file).
 
 ### 5) Dynamic address/prefix and default route from target facts (routes-based)

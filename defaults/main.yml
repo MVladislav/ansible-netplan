@@ -9,6 +9,8 @@ netplan_service_name: default
 netplan_renderer: networkd
 netplan_version: 2
 
+netplan_manage_systemd_resolved: true
+
 netplan_dir: /etc/netplan
 netplan_file: "00-{{ netplan_service_name }}.yaml"
 
